@@ -152,6 +152,8 @@ height: 44px; border-radius: 50%; font-size: 24px; cursor: pointer; display:
 flex; align-items: center; justify-content: center; }
 .photo-viewer-prev { left: 10px; }
 .photo-viewer-next { right: 10px; }
+.recipe-note-s { margin-top: 2px; font-size: 10.5px; text-align: center; line-height: 1.35; color: #8a7a5c; white-space: pre-wrap; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.viewer-note { position: absolute; left: 16px; right: 16px; bottom: 24px; max-height: 24vh; overflow-y: auto; background: rgba(255,255,255,0.94); color: #4A2C3A; font-size: 14px; line-height: 1.6; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; word-break: break-word; }
 .recipe-name { margin-top: 6px; font-size: 12px; text-align: center; line-height:
 1.35; color: #4A2C3A; word-break: break-word; }
 </style>
@@ -307,6 +309,7 @@ formLabel: "朝ごはん",
 formRecipeName: "",
 formRecipeType: "photo",
 formRecipeLink: "",
+formRecipeNote: "",
 editingId: null,
 editingRecipeId: null,
 error: null,
@@ -679,6 +682,7 @@ var deleteBtn = '<button type="button" class="recipe-delete-btn" data-action="de
 html += '<div>' +
 '<div class="gallery-item" style="position:relative;" ' + thumbAction + ' data-id="' + r.id + '">' + inner + badge + deleteBtn + '</div>' +
 '<div class="recipe-name" data-action="edit-recipe" data-id="' + r.id + '" style="cursor:pointer;">' + escapeHtml(r.name) + '</div>' +
+(r.note ? '<div class="recipe-note-s" data-action="edit-recipe" data-id="' + r.id + '">' + escapeHtml(r.note) + '</div>' : '') +
 '</div>';
 });
 html += '</div>';
@@ -752,7 +756,8 @@ return (
 +
 (hasPrev ? '<button class="photo-viewer-nav photo-viewer-prev" data-action="prev-recipe-photo">‹</button>' : '') +
 (hasNext ? '<button class="photo-viewer-nav photo-viewer-next" data-action="next-recipe-photo">›</button>' : '') +
-'<img src="' + entry.photo + '" alt="" />' +
+'<img src="' + entry.photo + '" alt=""' + (entry.note ? ' style="max-height:62vh"' : '') + ' />' +
+(entry.note ? '<div class="viewer-note">' + escapeHtml(entry.note) + '</div>' : '') +
 '</div>'
 );
 }
@@ -799,7 +804,7 @@ previewR +
 ? '<a href="' + escapeHtml(editingR.link) + '" target="_blank" rel="noopener" class="photo-input-btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">▶ 動画を開く</a>'
 : '') +
 '<label class="field-label">メモ(あれば)</label>' +
-'<textarea class="field-input" id="r-note" placeholder="材料や作り方のメモ、参考にしたアカウントなど">' + escapeHtml(editingR ? editingR.note : "") + '</textarea>' +
+'<textarea class="field-input" id="r-note" placeholder="材料や作り方のメモ、参考にしたアカウントなど">' + escapeHtml(state.formRecipeNote) + '</textarea>' +
 '<button type="submit" class="submit-btn"' + (state.saving ? ' disabled' : '') +
 '>' + (state.saving ? '保存中…' : '保存する') + '</button>' +
 (editingR ? '<button type="button" class="delete-btn" style="display:block;margin:10px auto 0;color:#C0554E;font-size:12.5px;text-decoration:underline;" data-action="delete-recipe-in-modal">このレシピを削除</button>' : "") +
@@ -907,6 +912,7 @@ ta.setSelectionRange(len, len);
 function openRecipeFormForNew() {
 state.formMode = "recipe";
 state.formRecipeName = "";
+state.formRecipeNote = "";
 state.formRecipeType = "photo";
 state.formRecipeLink = "";
 state.editingRecipeId = null;
@@ -919,6 +925,7 @@ var r = state.recipes.find(function (x) { return x.id === id; });
 if (!r) return;
 state.formMode = "recipe";
 state.formRecipeName = r.name;
+state.formRecipeNote = r.note || "";
 state.formRecipeType = r.type || "photo";
 state.formRecipeLink = r.link || "";
 state.editingRecipeId = id;
@@ -1201,6 +1208,8 @@ var nameInput = document.getElementById("r-name");
 if (nameInput) state.formRecipeName = nameInput.value;
 var linkInput = document.getElementById("r-link");
 if (linkInput) state.formRecipeLink = linkInput.value;
+var noteInput = document.getElementById("r-note");
+if (noteInput) state.formRecipeNote = noteInput.value;
 render();
 });
 });
