@@ -290,7 +290,16 @@ return String(str == null ? "" : str)
 .replace(/'/g, "&#39;");
 }
 var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
-var LABEL_SUGGESTIONS = ["朝ごはん", "昼ごはん", "晩ごはん", "弁当", "軽食"];
+var LABEL_SUGGESTIONS = ["朝ごはん", "昼ごはん", "弁当", "軽食", "晩ごはん"];
+function labelRank(l) {
+  l = l || "";
+  if (l.indexOf("朝") >= 0) return 0;
+  if (l.indexOf("昼") >= 0) return 1;
+  if (l.indexOf("弁当") >= 0) return 2;
+  if (l.indexOf("軽食") >= 0 || l.indexOf("おやつ") >= 0) return 3;
+  if (l.indexOf("晩") >= 0 || l.indexOf("夜") >= 0) return 4;
+  return 5;
+}
 // ---------- state ----------
 var state = {
 entries: [],
@@ -431,7 +440,7 @@ await persistRecipes();
 }
 function entriesByDate(dateStr) {
 return state.entries.filter(function (e) { return e.date === dateStr; })
-.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+.sort(function (a, b) { return (labelRank(a.label) - labelRank(b.label)) || ((a.createdAt || 0) - (b.createdAt || 0)); });
 }
 function resizeImageFile(file, callback) {
 var reader = new FileReader();
