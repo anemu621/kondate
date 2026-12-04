@@ -653,7 +653,7 @@ function getGalleryPhotos() {
 return state.entries.filter(function (e) { return e.photo; })
 .sort(function (a, b) {
 if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-return (b.createdAt || 0) - (a.createdAt || 0);
+return (labelRank(a.label) - labelRank(b.label)) || ((a.createdAt || 0) - (b.createdAt || 0));
 });
 }
 function renderGallery() {
