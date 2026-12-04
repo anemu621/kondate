@@ -127,6 +127,12 @@ cursor: pointer; font-family: inherit; }
 .photo-preview { margin-top: 10px; }
 .photo-preview img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; display: block; }
 .hint-text { font-size: 11.5px; color: #B89550; margin-top: 4px; }
+.gday { display: grid; grid-template-columns: 44px 1fr 1fr; gap: 6px; align-items: center; margin-bottom: 6px; }
+.gday-head { margin-bottom: 4px; } .gcol { text-align: center; font-size: 12px; font-weight: 700; color: #A98F5C; }
+.gdate { text-align: center; line-height: 1.2; color: #4A2C3A; } .gdate b { display: block; font-size: 14px; } .gdate span { font-size: 10px; color: #A98F5C; }
+.gday .gallery-item { aspect-ratio: 1; }
+.gallery-empty { aspect-ratio: 1; border-radius: 8px; border: 1.5px dashed #F0DDA8; background: #FFFBF0; }
+.gday-rest { margin-top: -2px; } .grest { grid-column: 2 / 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .gallery-item { position: relative; aspect-ratio: 1; border-radius: 8px;
 overflow: hidden; background: #FDF3DA; cursor: pointer; }
@@ -653,7 +659,7 @@ function getGalleryPhotos() {
 return state.entries.filter(function (e) { return e.photo; })
 .sort(function (a, b) {
 if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-return (labelRank(a.label) - labelRank(b.label)) || ((a.createdAt || 0) - (b.createdAt || 0));
+return (labelRank(b.label) - labelRank(a.label)) || ((b.createdAt || 0) - (a.createdAt || 0));
 });
 }
 function renderGallery() {
@@ -669,15 +675,28 @@ return (
 '</div>'
 );
 }
-var html = '<div class="list"><div class="gallery-grid">';
-withPhotos.forEach(function (e) {
-html += '<div class="gallery-item" data-action="view-photo" data-id="' + e.id +
-'">' +
-'<img src="' + e.photo + '" alt="" />' +
-'<div class="gallery-date">' + e.date.slice(5) + '</div>' +
-'</div>';
+var byDate = {}, dates = [];
+withPhotos.forEach(function (e) { if (!byDate[e.date]) { byDate[e.date] = []; dates.push(e.date); } byDate[e.date].push(e); });
+function cell(e) {
+  return e ? '<div class="gallery-item" data-action="view-photo" data-id="' + e.id + '"><img src="' + e.photo + '" alt="" /></div>' : '<div class="gallery-empty"></div>';
+}
+var WD = ["日", "月", "火", "水", "木", "金", "土"];
+var html = '<div class="list"><div class="gday gday-head"><div></div><div class="gcol">晩ごはん</div><div class="gcol">お弁当</div></div>';
+dates.forEach(function (ds) {
+  var list = byDate[ds], dn = null, bn = null, rest = [];
+  list.forEach(function (e) {
+    var r = labelRank(e.label);
+    if (r === 4 && !dn) dn = e; else if (r === 2 && !bn) bn = e; else rest.push(e);
+  });
+  var dd = new Date(ds.slice(0, 4), +ds.slice(5, 7) - 1, +ds.slice(8, 10));
+  html += '<div class="gday"><div class="gdate"><b>' + (+ds.slice(5, 7)) + '/' + (+ds.slice(8, 10)) + '</b><span>' + WD[dd.getDay()] + '</span></div>' + cell(dn) + cell(bn) + '</div>';
+  if (rest.length) {
+    html += '<div class="gday gday-rest"><div></div><div class="grest">';
+    rest.forEach(function (e) { html += '<div class="gallery-item" data-action="view-photo" data-id="' + e.id + '"><img src="' + e.photo + '" alt="" /><div class="gallery-date">' + escapeHtml(e.label || "") + '</div></div>'; });
+    html += '</div></div>';
+  }
 });
-html += '</div></div>';
+html += '</div>';
 return html;
 }
 function renderRecipeGroup(list) {
